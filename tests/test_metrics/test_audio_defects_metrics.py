@@ -227,3 +227,17 @@ def test_audio_dying_mid_sentence_is_a_dead_stream(tmp_path, before, across):
 
 def test_a_hole_with_no_words_before_it_stays_a_dead_stream(tmp_path):
     assert len(_dead_streams_heard(tmp_path, "", "")) == 1
+
+
+def test_words_spelled_out_before_a_hole_do_not_borrow_an_earlier_sentence_end(
+    tmp_path,
+):
+    # The word before the hole is the code being read out, not "hello.": the
+    # two transcriptions write the code differently, so the match stops at
+    # the earlier sentence.
+    [event] = _dead_streams_heard(
+        tmp_path,
+        "I said hello. h m a 7 2",
+        "I said hello. h m a 7 2. Your order is ready.",
+    )
+    assert event["type"] == "dead_stream"

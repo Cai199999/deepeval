@@ -148,6 +148,13 @@ class DeadStreamMetric(BaseDefectMetric):
         # The last word heard before the hole, as written in the transcript
         # that runs on past it.
         last_block = max(blocks, key=lambda block: block.b + block.size)
+        if last_block.b + last_block.size != len(before):
+            # The words just before the hole were not heard the same way in
+            # the longer clip, so the word before the hole is unknown. An
+            # earlier sentence ending says nothing about where the hole
+            # falls; a code or number read out just before it would otherwise
+            # hand the decision to whatever sentence came before.
+            return False
         return _ends_a_sentence(across[last_block.a + last_block.size - 1])
 
     def defect_share(self, test_case: ConversationalTestCase) -> DefectShare:
